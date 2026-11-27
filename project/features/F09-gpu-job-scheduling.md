@@ -20,7 +20,7 @@ LOS-126 ledger: [P10A](../phases/P10A.md). Local source validation and independe
 
 ## Remaining work
 
-P10A passed CI and merged. Next implement a live dispatcher and authenticated, auditable job API/UI in separately tracked work. API integration must authorize requests and audit metadata access. Add runtime acceptance for cooperative contention, cancellation/timeout limits, restart without replay, and actual supported workload behavior.
+P10A passed CI and merged. The [P10B checkpoint](../phases/P10B.md) records local dispatcher source and the remaining Ollama lifecycle gate. Live dispatch and the authenticated, auditable job API/UI remain separately tracked work. API integration must authorize requests and audit metadata access. Add runtime acceptance for cooperative contention, cancellation/timeout limits, restart without replay, and actual supported workload behavior.
 
 ## Operational and security limits
 
