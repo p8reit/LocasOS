@@ -2,6 +2,9 @@ openapi: 3.0.3
 info:
   title: LOCAS OS Management API
   version: 0.1.0
+  description: >
+    The application-management routes under /api/apps describe the shipped
+    embedded dashboard API. The /api/v1 routes are design drafts.
 servers:
   - url: /api/v1
 paths:
@@ -61,6 +64,78 @@ paths:
                   $ref: '#/components/schemas/Job'
         '401':
           description: Authentication required
+  /api/apps:
+    servers:
+      - url: /
+    get:
+      summary: Read appliance installer status and local presence indicators
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Installer status snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstallerStatus'
+        '401':
+          description: Administrator session required
+        '502':
+          description: App manager response could not be read
+        '503':
+          description: App manager or required audit service unavailable
+  /api/apps/install:
+    servers:
+      - url: /
+    post:
+      summary: Queue an allowlisted appliance application install
+      description: >
+        If Origin is present, it must match the dashboard's HTTP origin.
+        An accepted request may download software and runs through the app worker.
+      security:
+        - sessionAuth: []
+      parameters:
+        - in: header
+          name: X-Locas-Request
+          required: true
+          schema:
+            type: string
+            enum: ['1']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [app]
+              properties:
+                app:
+                  $ref: '#/components/schemas/InstallerApplication'
+      responses:
+        '202':
+          description: Request queued for the worker
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, app]
+                properties:
+                  status:
+                    type: string
+                    enum: [queued]
+                  app:
+                    $ref: '#/components/schemas/InstallerApplication'
+        '400':
+          description: Malformed request or unsupported application
+        '401':
+          description: Administrator session required
+        '403':
+          description: Invalid mutation header, media type, origin or operation attribution
+        '409':
+          description: Another installation is queued or running
+        '503':
+          description: Queue or audit unavailable, or outcome uncertain. Check installer status before retrying.
 components:
   securitySchemes:
     sessionAuth:
@@ -68,6 +143,34 @@ components:
       in: cookie
       name: locas_session
   schemas:
+    InstallerApplication:
+      type: string
+      enum: [ollama, open-webui]
+    InstallerStatus:
+      type: object
+      required: [job, ollama_installed, workspace_data_present]
+      properties:
+        job:
+          type: string
+          description: Installer state recorded by the local worker.
+          enum:
+            - idle
+            - unknown
+            - rejected
+            - 'installing:ollama'
+            - 'installed:ollama'
+            - 'uncertain:ollama'
+            - 'failed:ollama'
+            - 'installing:open-webui'
+            - 'installed:open-webui'
+            - 'uncertain:open-webui'
+            - 'failed:open-webui'
+        ollama_installed:
+          type: boolean
+          description: The local Ollama executable exists.
+        workspace_data_present:
+          type: boolean
+          description: The local Open WebUI data directory exists.
     Health:
       type: object
       required: [status, component]

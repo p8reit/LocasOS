@@ -29,3 +29,11 @@ Supported installs are authorized and observable; unknown app IDs and duplicate/
 ## Resume and handoff
 
 Read [project index](../README.md), [review](../REVIEW.md), [parallel work rules](../PARALLEL_WORK.md) and the linked source before edits. Assign an issue, owner and file reservation; record tested commit, commands/results, blockers and next action here after work. No live assignment was established by this review.
+
+## Installer status response
+
+The agent returns only recognized app-worker states through `GET /api/apps`. Missing status reports `idle`. Malformed, oversized, unreadable or nonregular status reports `unknown`. Legacy `failed` states for the two allowlisted apps remain readable. The reader bounds file reads and avoids returning free-form installer content. The request queue and worker protocols retain their existing behavior.
+
+Local source checks cover recognized, legacy, missing, malformed, oversized and symlink status files. Cross-process install contention and recovery acceptance remain open. Resume by specifying the durable worker claim and testing competing requests across the queue-to-work handoff in an isolated Linux fixture.
+
+Managed Linux verification passed for all Go packages in split runs, `go vet ./...`, and `go test -race ./internal/appmanager ./cmd/locas-app-worker ./cmd/locas-agent`. Remote CI and WSL installer acceptance remain pending.

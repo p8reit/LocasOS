@@ -39,15 +39,32 @@ func (m *Manager) Handler() http.Handler {
 }
 
 func readStatus(path string) string {
-	bytes, err := os.ReadFile(path)
-	if err != nil {
+	const maxStatusBytes = 100
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
 		return "idle"
 	}
-	s := strings.TrimSpace(string(bytes))
-	if len(s) > 100 {
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxStatusBytes {
 		return "unknown"
 	}
-	return s
+	file, err := os.Open(path)
+	if err != nil {
+		return "unknown"
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, maxStatusBytes+1))
+	if err != nil || len(data) > maxStatusBytes {
+		return "unknown"
+	}
+	status := strings.TrimSpace(string(data))
+	switch status {
+	case "idle", "rejected",
+		"installing:ollama", "installed:ollama", "uncertain:ollama", "failed:ollama",
+		"installing:open-webui", "installed:open-webui", "uncertain:open-webui", "failed:open-webui":
+		return status
+	default:
+		return "unknown"
+	}
 }
 
 func (m *Manager) status(w http.ResponseWriter, r *http.Request) {

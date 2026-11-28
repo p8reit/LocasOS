@@ -509,6 +509,21 @@ func (s *Store) List(limit int) ([]Job, error) {
 	}
 	return readJobs(s.db, "SELECT "+columns+" FROM jobs ORDER BY sequence LIMIT ?", limit)
 }
+
+// queuedHead returns the same eligible FIFO head that Admit considers.
+func (s *Store) queuedHead(now time.Time) (Job, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.ready(); err != nil {
+		return Job{}, err
+	}
+	jobs, err := readJobs(s.db, "SELECT "+columns+" FROM jobs WHERE status='queued' AND queue_deadline>? ORDER BY sequence LIMIT 1", nanos(now))
+	if err != nil || len(jobs) == 0 {
+		return Job{}, err
+	}
+	return jobs[0], nil
+}
+
 func (s *Store) Enqueue(req Request, now time.Time) (Job, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

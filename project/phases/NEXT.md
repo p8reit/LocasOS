@@ -10,7 +10,7 @@ Reviewed 2026-11-03 at `fb18e46`. This status records documentation and source e
 
 ## Remaining work and exit gate
 
-The storage foundation merged in PR #127. Next integrate it with a live executor and authenticated API/UI as separately tracked work. Qualify cancellation, timeout, restart, retention, admission behavior and recovery against the exact source and artifact before claiming F09 completion.
+The storage foundation merged in PR #127. [P10B](P10B.md) checkpoints the local dispatcher boundary. Next establish Ollama execution ownership and quiescence/fencing, then integrate an authenticated API and dashboard as separately tracked work. Qualify cancellation, timeout, restart, retention, admission behavior and recovery against the exact source and artifact before claiming F09 completion.
 
 Local tests and independent review passed; exact source/check evidence is recorded in P10A and the issue-linked PR. See the [P10A issue ledger](P10A.md) for ownership and current evidence.
 

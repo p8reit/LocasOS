@@ -78,3 +78,35 @@ func TestAppQueueRejectsMissingPeerAndBrowserAttribution(t *testing.T) {
 		}
 	}
 }
+
+func TestReadStatusOnlyReturnsRecognizedInstallerStates(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "status")
+	if got := readStatus(path); got != "idle" {
+		t.Fatalf("missing status = %q, want idle", got)
+	}
+	for _, test := range []struct{ data, want string }{
+		{"installing:ollama\n", "installing:ollama"},
+		{"installed:open-webui\n", "installed:open-webui"},
+		{"uncertain:open-webui\n", "uncertain:open-webui"},
+		{"rejected\n", "rejected"},
+		{"failed:ollama\n", "failed:ollama"},
+		{"", "unknown"},
+		{"installing:unsupported", "unknown"},
+		{"private installer output", "unknown"},
+		{strings.Repeat(" ", 101), "unknown"},
+	} {
+		if err := os.WriteFile(path, []byte(test.data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := readStatus(path); got != test.want {
+			t.Errorf("status for %q = %q, want %q", test.data, got, test.want)
+		}
+	}
+	link := filepath.Join(filepath.Dir(path), "link")
+	if err := os.Symlink(path, link); err != nil {
+		t.Fatal(err)
+	}
+	if got := readStatus(link); got != "unknown" {
+		t.Errorf("symlink status = %q, want unknown", got)
+	}
+}

@@ -8,6 +8,8 @@ on:
       - 'cmd/**'
       - 'internal/**'
       - 'go.mod'
+      - 'scripts/wsl-package-inventory.py'
+      - 'tests/wsl-package-inventory.test.py'
       - '.github/workflows/wsl-appliance.yml'
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - 'cmd/**'
       - 'internal/**'
       - 'go.mod'
+      - 'scripts/wsl-package-inventory.py'
+      - 'tests/wsl-package-inventory.test.py'
       - '.github/workflows/wsl-appliance.yml'
   workflow_dispatch:
 permissions:
@@ -72,6 +76,10 @@ jobs:
           grep -q 'etc/os-release' tar-contents.txt
           tar -xOf locasos-upgrade-amd64.tar opt/locas/bin/locas-os-base | grep -Fxq 'debian:13'
           docker run --rm locasos-rootfs-build:dev sh -c '. /etc/os-release; test "$ID" = debian && test "$VERSION_ID" = 13'
+      - name: Inventory installed Debian packages
+        run: |
+          python3 tests/wsl-package-inventory.test.py
+          python3 scripts/wsl-package-inventory.py dist/locasos-wsl-amd64.tar > dist/locasos-wsl-package-inventory.json
       - name: Bundle Windows installer with archive
         run: |
           cp packaging/wsl/Install-LocasOS.ps1 dist/
@@ -116,6 +124,7 @@ jobs:
             dist/locasos-wsl-amd64.tar
             dist/locasos-wsl-amd64.tar.sha256
             dist/locasos-build-info.json
+            dist/locasos-wsl-package-inventory.json
             dist/locasos-upgrade-amd64.tar
             dist/locasos-upgrade-amd64.tar.sha256
             dist/Upgrade-LocasOS.ps1

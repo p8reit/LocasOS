@@ -29,3 +29,7 @@ Runtime OpenAPI matches route/method/auth/body behavior; shipped dashboard passe
 ## Resume and handoff
 
 Read [project index](../README.md), [review](../REVIEW.md), [parallel work rules](../PARALLEL_WORK.md) and the linked source before edits. Assign an issue, owner and file reservation; record tested commit, commands/results, blockers and next action here after work. No live assignment was established by this review.
+
+## Shipped application-management contract
+
+The [OpenAPI file](../../api/openapi.yaml) now documents `GET /api/apps` and `POST /api/apps/install`, including cookie authentication, the mutation header, allowlisted IDs, status fields, and queued response. The document labels the `/api/v1` entries as design drafts. Local YAML checks confirmed the shipped method/path pairs and compared the documented installer status enum to the agent code. The remaining shipped routes and browser acceptance remain open.
